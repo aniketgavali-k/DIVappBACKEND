@@ -1,13 +1,20 @@
 const mongoose = require("mongoose");
 
 const userSchema = new mongoose.Schema({
-  name: String,
+  name: {
+    type: String
+  },
+
   email: {
     type: String,
     required: true,
     unique: true
   },
-  password: String,
+
+  password: {
+    type: String,
+    required: true
+  },
 
   otp: {
     type: String
@@ -21,6 +28,7 @@ const userSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   }
+
 }, { timestamps: true });
 
 module.exports = mongoose.model("User", userSchema);

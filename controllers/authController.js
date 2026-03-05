@@ -18,6 +18,7 @@ exports.register = async (req, res) => {
 
     // 🔥 Generate OTP as STRING
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    console.log("Generated OTP:",otp);
 
     const user = new User({
       name,
@@ -27,7 +28,7 @@ exports.register = async (req, res) => {
       otpExpires: Date.now() + 10 * 60 * 1000,
       isVerified: false
     });
-
+console.log("User before save:", user);
     await user.save();
 
     // Send email
@@ -110,7 +111,26 @@ exports.verifyOtp = async (req, res) => {
 
     await user.save();
 
-    res.json({ message: "Account verified successfully ✅" });
+   // Generate JWT
+const token = jwt.sign(
+  { id: user._id },
+  process.env.JWT_SECRET,
+  { expiresIn: "1d" }
+);
+
+res.json({
+  message: "Account verified successfully ✅",
+  token,
+  user: {
+    id: user._id,
+    name: user.name,
+    email: user.email
+  }
+});
+
+await user.save();
+
+
 
   } catch (error) {
     res.status(500).json({ message: error.message });
